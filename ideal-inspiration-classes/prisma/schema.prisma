@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String
+}
+
+model GlobalSettings {
+  id           String  @id @default(uuid())
+  appName      String  @default("IDEAL INSPIRATION CLASSES")
+  directorName String  @default("Since 2014 Director Ehsan Sir")
+  downloadUrl  String?
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  name      String
+  classes   Class[]
+  createdAt DateTime @default(now())
+}
+
+model Class {
+  id        String    @id @default(uuid())
+  name      String
+  session   Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sessionId String
+  subjects  Subject[]
+  students  Student[]
+}
+
+model Subject {
+  id        String @id @default(uuid())
+  name      String
+  fullMarks Float
+  class     Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  classId   String
+  marks     Mark[]
+}
+
+model Student {
+  id      String  @id @default(uuid())
+  name    String
+  rollNo  String?
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  classId String
+  marks   Mark[]
+}
+
+model Mark {
+  id        String  @id @default(uuid())
+  obtained  Float
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subjectId String
+
+  @@unique([studentId, subjectId])
+}
